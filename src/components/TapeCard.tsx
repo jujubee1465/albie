@@ -5,7 +5,7 @@ import { useApp } from "@/context/AppProviders";
 import { Footnote } from "./Chrome";
 
 export function TapeCard({ raceId, number }: { raceId: string; number: number }) {
-  const { mockLog, withLoad } = useApp();
+  const { addLog, withLoad } = useApp();
   const [open, setOpen] = useState(false);
   const [wind, setWind] = useState("");
   const [tack, setTack] = useState("starboard");
@@ -26,7 +26,16 @@ export function TapeCard({ raceId, number }: { raceId: string; number: number })
           className="space-y-3 text-left"
           onSubmit={(e) => {
             e.preventDefault();
-            void withLoad("Saving log…", async () => mockLog(raceId));
+            void withLoad("Saving log…", async () =>
+              addLog({
+                raceId,
+                raceNumber: number,
+                windRange: wind,
+                tackPaid: tack as "port" | "starboard" | "square",
+                puffs: puffs as "left" | "right" | "mixed" | "unnoticed",
+                note,
+              }),
+            );
             setOpen(false);
           }}
         >
@@ -98,8 +107,8 @@ export function CalibrationBlock({
       <p>{init}</p>
       <p>Vs buoy / METAR: {vsBuoy}</p>
       <p>Vs prior run: {vsPrior}</p>
-      <p>Learned threshold (preview): {learned}</p>
-      <p className="footnote">Albie’s user and data loops are mocked. Forecasts do not save or learn yet.</p>
+      <p>Learned from logs: {learned}</p>
+      <p className="footnote">Logs stay on this device and change the next forecast build.</p>
     </div>
   );
 }

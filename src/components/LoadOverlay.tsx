@@ -23,7 +23,7 @@ export function TapeToast() {
   return (
     <div className="fixed bottom-6 left-1/2 z-[70] w-[min(92vw,420px)] -translate-x-1/2 rounded-2xl border border-[var(--line)] bg-[var(--panel)] px-4 py-3 text-center text-sm text-[var(--ink-hi)]">
       {tapeToast}
-      <div className="footnote mt-1">Albie’s user and data loops are mocked. Forecasts do not save or learn yet.</div>
+      <div className="footnote mt-1">Stored on this device. The next build will use this log.</div>
     </div>
   );
 }

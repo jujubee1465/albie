@@ -2,13 +2,14 @@
 
 import { useParams } from "next/navigation";
 import { SunMode } from "@/components/SunMode";
-import { SESSION } from "@/lib/seed";
 import { Shell } from "@/components/Chrome";
 import Link from "next/link";
+import { useApp } from "@/context/AppProviders";
 
 export default function SunPage() {
   const { id } = useParams<{ id: string }>();
-  const race = SESSION.races.find((r) => r.id === id);
+  const { session } = useApp();
+  const race = session.races.find((r) => r.id === id);
   if (!race) {
     return (
       <Shell>

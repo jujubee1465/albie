@@ -9,14 +9,13 @@ import { GaugeChart } from "@/components/GaugeChart";
 import { MapOverlay } from "@/components/MapOverlay";
 import { StatCard } from "@/components/RaceCard";
 import { CalibrationBlock, TapeCard } from "@/components/TapeCard";
-import { SESSION } from "@/lib/seed";
 import { useApp } from "@/context/AppProviders";
 
 export default function RaceDetailPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
-  const { withLoad } = useApp();
-  const race = SESSION.races.find((r) => r.id === id);
+  const { withLoad, session } = useApp();
+  const race = session.races.find((r) => r.id === id);
 
   if (!race) {
     return (
@@ -96,9 +95,9 @@ export default function RaceDetailPage() {
 
       <Accordion title="Local Venue Effects & Chart" defaultOpen>
         <MapOverlay
-          lat={SESSION.lat}
-          lon={SESSION.lon}
-          flag={SESSION.venueFlag}
+          lat={session.lat}
+          lon={session.lon}
+          flag={session.venueFlag}
           windDeg={race.windDeg}
           puffDeg={race.puffDeg}
           puffSide={race.puffSide}
@@ -121,7 +120,7 @@ export default function RaceDetailPage() {
       </Accordion>
 
       <Accordion title="Calibration (data loop)">
-        <CalibrationBlock {...SESSION.calibration} />
+        <CalibrationBlock {...session.calibration} />
       </Accordion>
 
       <TapeCard raceId={race.id} number={race.number} />

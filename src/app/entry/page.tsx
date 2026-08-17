@@ -3,13 +3,12 @@
 import { useRouter } from "next/navigation";
 import { ForecastHeader, Shell } from "@/components/Chrome";
 import { PullRefresh } from "@/components/PullRefresh";
-import { SESSION } from "@/lib/seed";
 import { useApp } from "@/context/AppProviders";
 
 export default function EntryPage() {
   const router = useRouter();
-  const { withLoad, intake } = useApp();
-  const venue = intake?.skipped === false && intake.lat ? SESSION.venue : SESSION.venue;
+  const { withLoad, session } = useApp();
+  const venue = session.venue;
 
   return (
     <PullRefresh>
@@ -21,7 +20,7 @@ export default function EntryPage() {
           {venue.split(" ").slice(1).join(" ")}
         </h1>
         <p className="mt-3.5 mb-11 text-[15px] text-[var(--ink-dim)]">
-          {SESSION.dateLabel} · {SESSION.races.length} races · first gun {SESSION.firstGun}
+          {session.dateLabel} · {session.races.length} races · first gun {session.firstGun}
         </p>
         <button
           type="button"

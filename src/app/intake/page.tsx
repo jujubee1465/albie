@@ -18,7 +18,7 @@ const LABELS = [
 
 export default function IntakePage() {
   const router = useRouter();
-  const { intake, setIntake, skipToSeed, withLoad } = useApp();
+  const { intake, setIntake, skipToSeed, withLoad, rebuildForecast } = useApp();
   const [q, setQ] = useState(0);
   const [form, setForm] = useState<Intake>(intake ?? { ...SEED_INTAKE, skipped: false });
 
@@ -27,7 +27,12 @@ export default function IntakePage() {
     return `https://opentopomap.org/#map=15/${form.lat}/${form.lon}`;
   }, [form.lat, form.lon]);
 
-  const goEntry = () => withLoad("Loading forecast…", () => router.push("/entry"));
+  const goEntry = (next: Intake) =>
+    withLoad("Building forecast…", async () => {
+      setIntake(next);
+      await rebuildForecast(next);
+      router.push("/entry");
+    });
 
   return (
     <Shell>
@@ -215,8 +220,7 @@ export default function IntakePage() {
           onClick={() => {
             if (q < 5) setQ((n) => n + 1);
             else {
-              setIntake(form);
-              void goEntry();
+              void goEntry(form);
             }
           }}
         >
@@ -228,7 +232,7 @@ export default function IntakePage() {
         className="ghost mt-3"
         onClick={() => {
           skipToSeed();
-          void goEntry();
+          void goEntry({ ...SEED_INTAKE });
         }}
       >
         Skip — use seeded Cabrillo

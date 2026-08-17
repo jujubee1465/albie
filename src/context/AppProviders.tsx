@@ -8,8 +8,10 @@ import {
   useMemo,
   useState,
 } from "react";
-import { SEED_INTAKE } from "@/lib/seed";
-import type { Intake } from "@/lib/types";
+import { SEED_INTAKE, SESSION as SEED_SESSION } from "@/lib/seed";
+import type { Intake, Session } from "@/lib/types";
+import type { VenueLog } from "@/lib/engine/logs";
+import { readLogs, venueKey, writeLog } from "@/lib/venueLogs";
 
 type Theme = "dark" | "light";
 
@@ -22,8 +24,10 @@ type AppState = {
   intake: Intake | null;
   setIntake: (i: Intake) => void;
   skipToSeed: () => void;
+  session: Session;
+  rebuildForecast: (nextIntake?: Intake) => Promise<void>;
   tapeToast: string | null;
-  mockLog: (raceId: string) => void;
+  addLog: (log: Omit<VenueLog, "at" | "venueKey">) => Promise<void>;
 };
 
 const Ctx = createContext<AppState | null>(null);
@@ -32,7 +36,8 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<Theme>("dark");
   const [loading, setLoading] = useState(false);
   const [loadMessage, setLoadMessage] = useState("Loading…");
-  const [intake, setIntake] = useState<Intake | null>(null);
+  const [intake, setIntakeState] = useState<Intake | null>(null);
+  const [session, setSession] = useState<Session>(SEED_SESSION);
   const [tapeToast, setTapeToast] = useState<string | null>(null);
 
   useEffect(() => {
@@ -41,22 +46,55 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
 
   const setTheme = useCallback((t: Theme) => setThemeState(t), []);
 
-  const withLoad = useCallback(async (message: string, fn: () => void | Promise<void>, ms = 700) => {
+  const withLoad = useCallback(async (message: string, fn: () => void | Promise<void>, ms = 0) => {
     setLoadMessage(message);
     setLoading(true);
-    await new Promise((r) => setTimeout(r, ms));
-    await fn();
-    setLoading(false);
+    if (ms) await new Promise((r) => setTimeout(r, ms));
+    try {
+      await fn();
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  const rebuildForecast = useCallback(async (nextIntake?: Intake) => {
+    const i = nextIntake ?? intake ?? SEED_INTAKE;
+    const logs = readLogs();
+    try {
+      const res = await fetch("/api/forecast", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ intake: i, logs, prior: session }),
+      });
+      if (!res.ok) throw new Error("forecast failed");
+      const next = (await res.json()) as Session;
+      setSession(next);
+    } catch {
+      /* keep last session */
+    }
+  }, [intake, session]);
+
+  const setIntake = useCallback((i: Intake) => {
+    setIntakeState(i);
   }, []);
 
   const skipToSeed = useCallback(() => {
-    setIntake({ ...SEED_INTAKE });
+    setIntakeState({ ...SEED_INTAKE });
   }, []);
 
-  const mockLog = useCallback((raceId: string) => {
-    setTapeToast(`Logged for Cabrillo · R${raceId} — not stored`);
-    setTimeout(() => setTapeToast(null), 2800);
-  }, []);
+  const addLog = useCallback(
+    async (log: Omit<VenueLog, "at" | "venueKey">) => {
+      writeLog({
+        ...log,
+        at: new Date().toISOString(),
+        venueKey: venueKey(session.lat, session.lon),
+      });
+      setTapeToast(`Logged R${log.raceNumber} — next build will use it`);
+      setTimeout(() => setTapeToast(null), 2800);
+      await rebuildForecast();
+    },
+    [rebuildForecast, session.lat, session.lon],
+  );
 
   const value = useMemo(
     () => ({
@@ -68,10 +106,25 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
       intake,
       setIntake,
       skipToSeed,
+      session,
+      rebuildForecast,
       tapeToast,
-      mockLog,
+      addLog,
     }),
-    [theme, setTheme, loading, loadMessage, withLoad, intake, skipToSeed, tapeToast, mockLog],
+    [
+      theme,
+      setTheme,
+      loading,
+      loadMessage,
+      withLoad,
+      intake,
+      setIntake,
+      skipToSeed,
+      session,
+      rebuildForecast,
+      tapeToast,
+      addLog,
+    ],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

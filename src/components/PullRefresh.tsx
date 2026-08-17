@@ -7,7 +7,7 @@ const THRESHOLD = 64;
 const WHEEL_THRESHOLD = 120;
 
 export function PullRefresh({ children }: { children: React.ReactNode }) {
-  const { withLoad, loading } = useApp();
+  const { withLoad, loading, rebuildForecast } = useApp();
   const scroller = useRef<HTMLDivElement>(null);
   const startY = useRef(0);
   const tracking = useRef(false);
@@ -17,8 +17,8 @@ export function PullRefresh({ children }: { children: React.ReactNode }) {
   const [pull, setPull] = useState(0);
 
   const refresh = useCallback(() => {
-    void withLoad("Updating forecast…", async () => undefined, 1400);
-  }, [withLoad]);
+    void withLoad("Updating forecast…", () => rebuildForecast());
+  }, [withLoad, rebuildForecast]);
 
   useEffect(() => {
     const el = scroller.current;

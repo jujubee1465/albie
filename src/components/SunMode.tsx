@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Race } from "@/lib/types";
-import { SESSION } from "@/lib/seed";
 import { PullRefresh } from "@/components/PullRefresh";
 import { useApp } from "@/context/AppProviders";
 
@@ -11,7 +10,7 @@ export function SunMode({ race }: { race: Race }) {
   const puff = `+${race.puffDeg}° ${race.puffSide}`;
   const tack = race.tack === "Square" ? `SQUARE ${race.tackPct}/${100 - race.tackPct}` : `${race.tack.toUpperCase()} ${race.tackPct}%`;
   const router = useRouter();
-  const { withLoad } = useApp();
+  const { withLoad, session } = useApp();
 
   return (
     <PullRefresh>
@@ -26,7 +25,7 @@ export function SunMode({ race }: { race: Race }) {
               Edit details
             </button>
             <div className="flex gap-1.5">
-              {SESSION.races.map((r) => (
+              {session.races.map((r) => (
                 <Link
                   key={r.id}
                   href={`/races/${r.id}/sun`}

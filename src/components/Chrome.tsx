@@ -50,7 +50,7 @@ export function ForecastHeader() {
 export function Footnote() {
   return (
     <p className="footnote mt-6">
-      Albie’s user and data loops are mocked in this prototype. Forecasts do not save or learn yet.
+      Logs stay on this device and change the next forecast build. Nothing is synced to the cloud.
     </p>
   );
 }
