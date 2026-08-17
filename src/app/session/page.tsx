@@ -10,7 +10,7 @@ export default function SessionPage() {
     <PullRefresh>
       <Shell>
         <ForecastHeader />
-        <p className="mb-2 text-[12px] text-[var(--ink-dim)]">Swipe down to update forecast</p>
+        <p className="mb-2 text-[12px] text-[var(--ink-dim)]">Swipe up or down to update forecast</p>
         <p className="mb-4 text-[13px] text-[var(--ink-dim)]">
           {SESSION.venue} · <b className="text-[var(--ink-hi)]">{SESSION.dateLabel}</b> · {SESSION.model}
         </p>

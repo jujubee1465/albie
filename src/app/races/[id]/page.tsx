@@ -34,7 +34,7 @@ export default function RaceDetailPage() {
     <PullRefresh>
     <Shell>
       <ForecastHeader />
-      <p className="mb-2 text-[12px] text-[var(--ink-dim)]">Swipe down to update forecast</p>
+      <p className="mb-2 text-[12px] text-[var(--ink-dim)]">Swipe up or down to update forecast</p>
       <div className="mb-3.5 flex items-center justify-between">
         <Link href="/session" className="text-[13px] font-600 text-[var(--ink-dim)]">
           ‹ Overview

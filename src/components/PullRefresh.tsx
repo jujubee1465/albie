@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useApp } from "@/context/AppProviders";
 
 const THRESHOLD = 64;
+const WHEEL_THRESHOLD = 120;
 
 export function PullRefresh({ children }: { children: React.ReactNode }) {
   const { withLoad, loading } = useApp();
@@ -11,6 +12,8 @@ export function PullRefresh({ children }: { children: React.ReactNode }) {
   const startY = useRef(0);
   const tracking = useRef(false);
   const pullRef = useRef(0);
+  const wheelAcc = useRef(0);
+  const wheelAt = useRef(0);
   const [pull, setPull] = useState(0);
 
   const refresh = useCallback(() => {
@@ -21,46 +24,78 @@ export function PullRefresh({ children }: { children: React.ReactNode }) {
     const el = scroller.current;
     if (!el) return;
 
-    const onStart = (e: TouchEvent) => {
-      if (loading || el.scrollTop > 2) {
+    const atTop = () => el.scrollTop <= 2;
+    const atBottom = () => el.scrollTop + el.clientHeight >= el.scrollHeight - 2;
+
+    const setAmount = (next: number) => {
+      pullRef.current = next;
+      setPull(next);
+    };
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (loading) return;
+      const mouse = e.pointerType === "mouse" || e.pointerType === "pen";
+      if (!mouse && !atTop() && !atBottom()) {
         tracking.current = false;
         return;
       }
       tracking.current = true;
-      startY.current = e.touches[0].clientY;
+      startY.current = e.clientY;
+      el.setPointerCapture(e.pointerId);
     };
 
-    const onMove = (e: TouchEvent) => {
+    const onPointerMove = (e: PointerEvent) => {
       if (!tracking.current || loading) return;
-      const dy = e.touches[0].clientY - startY.current;
-      if (dy > 0 && el.scrollTop <= 0) {
-        e.preventDefault();
-        const next = Math.min(dy * 0.45, 96);
-        pullRef.current = next;
-        setPull(next);
+      const dy = e.clientY - startY.current;
+      const mouse = e.pointerType === "mouse" || e.pointerType === "pen";
+      const allowUp = mouse || atBottom();
+      const allowDown = mouse || atTop();
+      if ((dy > 0 && allowDown) || (dy < 0 && allowUp)) {
+        if (mouse || atTop() || atBottom()) e.preventDefault();
+        setAmount(Math.min(Math.abs(dy) * 0.45, 96));
       } else {
-        pullRef.current = 0;
-        setPull(0);
+        setAmount(0);
       }
     };
 
-    const onEnd = () => {
+    const onPointerUp = () => {
       if (!tracking.current) return;
       tracking.current = false;
       if (pullRef.current >= THRESHOLD) refresh();
-      pullRef.current = 0;
-      setPull(0);
+      setAmount(0);
     };
 
-    el.addEventListener("touchstart", onStart, { passive: true });
-    el.addEventListener("touchmove", onMove, { passive: false });
-    el.addEventListener("touchend", onEnd);
-    el.addEventListener("touchcancel", onEnd);
+    const onWheel = (e: WheelEvent) => {
+      if (loading) return;
+      const now = Date.now();
+      if (now - wheelAt.current > 280) wheelAcc.current = 0;
+      wheelAt.current = now;
+      wheelAcc.current += e.deltaY;
+
+      const swipeDown = wheelAcc.current < 0;
+      const swipeUp = wheelAcc.current > 0;
+      const enough = Math.abs(wheelAcc.current) >= WHEEL_THRESHOLD;
+      if (!enough) return;
+
+      // Trackpad: overscroll at either end. Mouse drag (pointer) handles mid-page both ways.
+      if ((atTop() && swipeDown) || (atBottom() && swipeUp)) {
+        e.preventDefault();
+        wheelAcc.current = 0;
+        refresh();
+      }
+    };
+
+    el.addEventListener("pointerdown", onPointerDown);
+    el.addEventListener("pointermove", onPointerMove);
+    el.addEventListener("pointerup", onPointerUp);
+    el.addEventListener("pointercancel", onPointerUp);
+    el.addEventListener("wheel", onWheel, { passive: false });
     return () => {
-      el.removeEventListener("touchstart", onStart);
-      el.removeEventListener("touchmove", onMove);
-      el.removeEventListener("touchend", onEnd);
-      el.removeEventListener("touchcancel", onEnd);
+      el.removeEventListener("pointerdown", onPointerDown);
+      el.removeEventListener("pointermove", onPointerMove);
+      el.removeEventListener("pointerup", onPointerUp);
+      el.removeEventListener("pointercancel", onPointerUp);
+      el.removeEventListener("wheel", onWheel);
     };
   }, [loading, refresh]);
 
@@ -70,7 +105,7 @@ export function PullRefresh({ children }: { children: React.ReactNode }) {
         className="flex items-center justify-center overflow-hidden text-xs font-600 text-[var(--gold)]"
         style={{ height: pull, opacity: Math.min(1, pull / THRESHOLD) }}
       >
-        {pull >= THRESHOLD ? "Release to update" : "Pull to update"}
+        {pull >= THRESHOLD ? "Release to update" : "Swipe to update"}
       </div>
       {children}
     </div>
