@@ -6,20 +6,23 @@ import { cardinal, fmtHm, lerp, lerpAngle, parseHm, signedDelta } from "./math";
 import { puffFromShear } from "./puff";
 import { fetchWeather, type HourPoint } from "./weather";
 
+function wallMins(iso: string) {
+  const tm = iso.includes("T") ? iso.split("T")[1] : iso;
+  const [h, m] = tm.split(":").map(Number);
+  return (h || 0) * 60 + (m || 0);
+}
+
 function hourAt(hours: HourPoint[], mins: number) {
   if (!hours.length) return null;
-  const day = hours[0].time.slice(0, 10);
-  const t0 = new Date(`${day}T00:00:00`).getTime();
-  const target = t0 + mins * 60_000;
   let lo = 0;
   for (let i = 0; i < hours.length; i++) {
-    if (new Date(hours[i].time).getTime() <= target) lo = i;
+    if (wallMins(hours[i].time) <= mins) lo = i;
   }
   const a = hours[lo];
   const b = hours[Math.min(lo + 1, hours.length - 1)];
-  const ta = new Date(a.time).getTime();
-  const tb = new Date(b.time).getTime();
-  const t = tb === ta ? 0 : (target - ta) / (tb - ta);
+  const ta = wallMins(a.time);
+  const tb = wallMins(b.time);
+  const t = tb === ta ? 0 : (mins - ta) / (tb - ta);
   return {
     spd10: lerp(a.spd10, b.spd10, t),
     dir10: lerpAngle(a.dir10, b.dir10, t),
@@ -27,6 +30,8 @@ function hourAt(hours: HourPoint[], mins: number) {
     dir100: lerpAngle(a.dir100, b.dir100, t),
     cloud: lerp(a.cloud, b.cloud, t),
     pressure: lerp(a.pressure, b.pressure, t),
+    p10: a.p10 != null && b.p10 != null ? lerp(a.p10, b.p10, t) : undefined,
+    p90: a.p90 != null && b.p90 != null ? lerp(a.p90, b.p90, t) : undefined,
   };
 }
 
@@ -59,10 +64,12 @@ export async function buildForecast(intake: Intake, logs: VenueLog[], prior?: Se
   }
 
   const racingHours = wx.hours.filter((h) => {
-    const hh = new Date(h.time).getHours();
+    const hh = Number((h.time.split("T")[1] || "00").slice(0, 2));
     return hh >= 10 && hh <= 18;
   });
-  const afternoonCloud = wx.hours.filter((h) => new Date(h.time).getHours() >= 13).map((h) => h.cloud);
+  const afternoonCloud = wx.hours
+    .filter((h) => Number((h.time.split("T")[1] || "00").slice(0, 2)) >= 13)
+    .map((h) => h.cloud);
   const eddy = catalinaEddy({
     lat,
     lon,
@@ -234,15 +241,15 @@ export async function buildForecast(intake: Intake, logs: VenueLog[], prior?: Se
     races: applied.races,
     trace: wx.hours
       .filter((h) => {
-        const hh = new Date(h.time).getHours();
+        const hh = Number((h.time.split("T")[1] || "00").slice(0, 2));
         return hh >= 10 && hh <= 16;
       })
       .map((h) => ({
-        time: h.time.slice(11, 16),
+        time: (h.time.split("T")[1] || h.time).slice(0, 5),
         kt: Number(h.spd10.toFixed(1)),
         dir: Math.round(h.dir10),
-        p10: Number((h.spd10 * 0.78).toFixed(1)),
-        p90: Number((h.spd10 * 1.22).toFixed(1)),
+        p10: Number((h.p10 ?? h.spd10 * 0.78).toFixed(1)),
+        p90: Number((h.p90 ?? h.spd10 * 1.22).toFixed(1)),
       })),
   };
 }

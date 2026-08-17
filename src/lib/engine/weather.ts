@@ -1,4 +1,5 @@
 import { CONCEPTION, SAN_DIEGO } from "./eddy";
+import { fetchWindborne } from "./windborne";
 
 export type HourPoint = {
   time: string;
@@ -8,6 +9,8 @@ export type HourPoint = {
   dir100: number;
   cloud: number;
   pressure: number;
+  p10?: number;
+  p90?: number;
 };
 
 export type WeatherBundle = {
@@ -116,13 +119,29 @@ export async function fetchWeather(lat: number, lon: number, date: string): Prom
   const today = new Date().toISOString().slice(0, 10);
   const past = date < today;
 
-  const [hours, conception, diego, nwsBlock, buoyBlock, tideLine] = await Promise.all([
+  const [nwsBlock, buoyBlock, tideLine] = await Promise.all([nws(lat, lon), buoy(), tide(date)]);
+
+  if (process.env.WB_API_KEY?.trim()) {
+    try {
+      const wb = await fetchWindborne(lat, lon, date);
+      return {
+        hours: wb.hours,
+        conceptionP: wb.conceptionP,
+        diegoP: wb.diegoP,
+        source: `${wb.source} · ${date}`,
+        nws: nwsBlock,
+        buoy: buoyBlock,
+        tide: tideLine,
+      };
+    } catch {
+      /* fall through to Open-Meteo */
+    }
+  }
+
+  const [hours, conception, diego] = await Promise.all([
     openMeteo(lat, lon, date, past),
     openMeteo(CONCEPTION.lat, CONCEPTION.lon, date, past).catch(() => [] as HourPoint[]),
     openMeteo(SAN_DIEGO.lat, SAN_DIEGO.lon, date, past).catch(() => [] as HourPoint[]),
-    nws(lat, lon),
-    buoy(),
-    tide(date),
   ]);
 
   return {
