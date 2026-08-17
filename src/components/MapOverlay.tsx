@@ -77,7 +77,10 @@ export function MapOverlay({
   return (
     <div>
       <div className="relative mt-2 mb-1 aspect-square w-full overflow-hidden rounded-[14px] bg-[#0a1620]">
-        <div className="absolute inset-0 grid" style={{ gridTemplateColumns: `repeat(${GRID}, 1fr)` }}>
+        <div
+          className="absolute inset-0 grid"
+          style={{ gridTemplateColumns: `repeat(${GRID}, 1fr)`, opacity: 0.22 }}
+        >
           {tiles.map((tile) => (
             <TileImg key={tile.key} z={Z} x={tile.x} y={tile.y} />
           ))}
@@ -85,7 +88,6 @@ export function MapOverlay({
         <svg
           className="pointer-events-none absolute inset-0 h-full w-full"
           viewBox="0 0 360 360"
-          style={{ opacity: 0.5 }}
         >
           <defs>
             <marker id="ah-wind" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
@@ -159,7 +161,7 @@ export function MapOverlay({
           {flag}
         </div>
         <div className="absolute bottom-2 left-2.5 rounded bg-black/55 px-2 py-0.5 text-[9.5px] text-white/80">
-          OpenTopoMap under schematic @ 50% · north up
+          OpenTopoMap at 22% under full schematic · north up
         </div>
       </div>
       <p className="mt-2 text-[12px] leading-relaxed text-[var(--ink)]">
@@ -173,7 +175,7 @@ export function MapOverlay({
       </p>
       <p className="mt-1 text-[11px] italic text-[var(--ink-dim)]">
         North-up venue SCHEMATIC for spatial reference only — headland, breakwater and gate positions are approximate.
-        Not a survey chart; not for navigation. Overlay at 50% so the OpenTopoMap remains visible.
+        Not a survey chart; not for navigation. Map is faded so the diagram stays fully readable.
       </p>
     </div>
   );
