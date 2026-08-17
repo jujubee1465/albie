@@ -133,6 +133,6 @@ body {
 .font-700 {
   font-weight: 700;
 }
-.font-800 {
-  font-weight: 800;
+.scrollx {
+  -webkit-overflow-scrolling: touch;
 }

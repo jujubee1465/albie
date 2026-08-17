@@ -7,6 +7,7 @@ import { ForecastHeader, Footnote, Shell } from "@/components/Chrome";
 import { PullRefresh } from "@/components/PullRefresh";
 import { GaugeChart } from "@/components/GaugeChart";
 import { MapOverlay } from "@/components/MapOverlay";
+import { WindTrace } from "@/components/WindTrace";
 import { StatCard } from "@/components/RaceCard";
 import { CalibrationBlock, TapeCard } from "@/components/TapeCard";
 import { useApp } from "@/context/AppProviders";
@@ -64,7 +65,8 @@ export default function RaceDetailPage() {
       </button>
 
       <Accordion title="Wind Trace & Progression">
-        <div className="overflow-x-auto">
+        <WindTrace trace={session.trace} races={session.races} />
+        <div className="mt-3 overflow-x-auto">
           <table className="w-full min-w-[320px] border-collapse text-[13px]">
             <thead>
               <tr>
@@ -99,12 +101,8 @@ export default function RaceDetailPage() {
           lon={session.lon}
           flag={session.venueFlag}
           windDeg={race.windDeg}
-          puffDeg={race.puffDeg}
-          puffSide={race.puffSide}
+          windKt={race.windKt}
         />
-        <p className="mt-1.5 text-[var(--ink-dim)]">
-          Vectors on OpenTopoMap (north up): wind (white), puff bias (gold), swell (green), new chop (blue).
-        </p>
       </Accordion>
 
       <Accordion title="Tide & Current">{race.tide}</Accordion>

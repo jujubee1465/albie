@@ -21,6 +21,7 @@ export type Race = {
   puffNote: string;
   progression: { time: string; speed: string; dir: string }[];
   range: string;
+  end: string;
   tide: string;
   tips: string[];
   logged?: boolean;
@@ -44,6 +45,7 @@ export type Session = {
   chartCaption: string;
   venueFlag: string;
   races: Race[];
+  trace: { time: string; kt: number; dir: number; p10: number; p90: number }[];
 };
 
 export type Intake = {

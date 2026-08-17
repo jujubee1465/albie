@@ -163,6 +163,7 @@ export async function buildForecast(intake: Intake, logs: VenueLog[], prior?: Se
       puffNote: puff.puffNote,
       progression: steps,
       range: `Range p10–p90 (session hours): ${p10.toFixed(1)}–${p90.toFixed(1)} kt`,
+      end: fmtHm(end),
       tide: wx.tide,
       tips: [
         `${puff.puffSide === "0" ? "Puffs ~flat." : `Puffs ${puff.puffSide} ${puff.puffDeg}° from 100 m vs 10 m.`} ${puff.puffConfidence} confidence.`,
@@ -231,5 +232,17 @@ export async function buildForecast(intake: Intake, logs: VenueLog[], prior?: Se
     chartCaption: SEED.chartCaption,
     venueFlag: eddy.flagged ? "⚑ Eddy — don't trust a clean right-hand day" : SEED.venueFlag,
     races: applied.races,
+    trace: wx.hours
+      .filter((h) => {
+        const hh = new Date(h.time).getHours();
+        return hh >= 10 && hh <= 16;
+      })
+      .map((h) => ({
+        time: h.time.slice(11, 16),
+        kt: Number(h.spd10.toFixed(1)),
+        dir: Math.round(h.dir10),
+        p10: Number((h.spd10 * 0.78).toFixed(1)),
+        p90: Number((h.spd10 * 1.22).toFixed(1)),
+      })),
   };
 }
