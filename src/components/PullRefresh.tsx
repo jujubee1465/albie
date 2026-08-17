@@ -32,8 +32,14 @@ export function PullRefresh({ children }: { children: React.ReactNode }) {
       setPull(next);
     };
 
+    const interactive = (t: EventTarget | null) =>
+      t instanceof Element && t.closest("button, a, input, select, textarea, label");
+
     const onPointerDown = (e: PointerEvent) => {
-      if (loading) return;
+      if (loading || interactive(e.target)) {
+        tracking.current = false;
+        return;
+      }
       const mouse = e.pointerType === "mouse" || e.pointerType === "pen";
       if (!mouse && !atTop() && !atBottom()) {
         tracking.current = false;
@@ -41,7 +47,6 @@ export function PullRefresh({ children }: { children: React.ReactNode }) {
       }
       tracking.current = true;
       startY.current = e.clientY;
-      el.setPointerCapture(e.pointerId);
     };
 
     const onPointerMove = (e: PointerEvent) => {

@@ -1,13 +1,12 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { ForecastHeader, Shell } from "@/components/Chrome";
 import { PullRefresh } from "@/components/PullRefresh";
 import { useApp } from "@/context/AppProviders";
 
 export default function EntryPage() {
-  const router = useRouter();
-  const { withLoad, session } = useApp();
+  const { session } = useApp();
   const venue = session.venue;
 
   return (
@@ -22,13 +21,9 @@ export default function EntryPage() {
         <p className="mt-3.5 mb-11 text-[15px] text-[var(--ink-dim)]">
           {session.dateLabel} · {session.races.length} races · first gun {session.firstGun}
         </p>
-        <button
-          type="button"
-          className="cta"
-          onClick={() => void withLoad("Opening forecast…", () => router.push("/session"))}
-        >
+        <Link href="/session" className="cta block text-center no-underline">
           Open Forecast →
-        </button>
+        </Link>
       </Shell>
     </PullRefresh>
   );
