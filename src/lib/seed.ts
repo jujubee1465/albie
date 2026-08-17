@@ -33,9 +33,9 @@ export const SESSION: Session = {
     vsPrior: "No meaningful revision vs prior pull (seeded)",
     learned: "Shear ≥ 0.7 kt treated as a real lean at this venue (preview)",
   },
-  chartTile:
-    "https://gis.charttools.noaa.gov/arcgis/rest/services/MarineChart_Services/NOAACharts/MapServer/WMTS/tile/1.0.0/MarineChart_Services_NOAACharts/default/GoogleMapsCompatible/13/3280/1404.png",
-  chartCaption: "NOAA Chart 18749 · San Pedro Bay (public domain)",
+  lat: 33.708,
+  lon: -118.282,
+  chartCaption: "OpenTopoMap · Cabrillo / San Pedro Bay",
   venueFlag: "⚑ Pt Fermin lee — right corner can go light",
   races: [
     {

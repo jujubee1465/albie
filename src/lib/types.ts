@@ -39,7 +39,8 @@ export type Session = {
     vsPrior: string;
     learned: string;
   };
-  chartTile: string;
+  lat: number;
+  lon: number;
   chartCaption: string;
   venueFlag: string;
   races: Race[];

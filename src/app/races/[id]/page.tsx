@@ -26,7 +26,6 @@ export default function RaceDetailPage() {
     );
   }
 
-  const puffLabel = `+${race.puffDeg}° ${race.puffSide}`;
   const tackValue =
     race.tack === "Square" ? `SQUARE ${race.tackPct}/${100 - race.tackPct}` : `${race.tack.toUpperCase()} ${race.tackPct}%`;
 
@@ -97,14 +96,15 @@ export default function RaceDetailPage() {
 
       <Accordion title="Local Venue Effects & Chart" defaultOpen>
         <MapOverlay
-          tile={SESSION.chartTile}
-          caption={SESSION.chartCaption}
+          lat={SESSION.lat}
+          lon={SESSION.lon}
           flag={SESSION.venueFlag}
           windDeg={race.windDeg}
-          puffLabel={puffLabel}
+          puffDeg={race.puffDeg}
+          puffSide={race.puffSide}
         />
         <p className="mt-1.5 text-[var(--ink-dim)]">
-          Vectors: wind (white), puff bias (gold), swell (green), new chop (blue) — drawn on the real chart, not a schematic.
+          Vectors on OpenTopoMap (north up): wind (white), puff bias (gold), swell (green), new chop (blue).
         </p>
       </Accordion>
 
