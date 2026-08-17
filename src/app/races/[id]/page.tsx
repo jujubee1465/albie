@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { Accordion } from "@/components/Accordion";
-import { Brandmark, Footnote, Shell, ThemeToggle } from "@/components/Chrome";
+import { ForecastHeader, Footnote, Shell } from "@/components/Chrome";
+import { PullRefresh } from "@/components/PullRefresh";
 import { GaugeChart } from "@/components/GaugeChart";
 import { MapOverlay } from "@/components/MapOverlay";
 import { StatCard } from "@/components/RaceCard";
@@ -30,11 +31,10 @@ export default function RaceDetailPage() {
     race.tack === "Square" ? `SQUARE ${race.tackPct}/${100 - race.tackPct}` : `${race.tack.toUpperCase()} ${race.tackPct}%`;
 
   return (
+    <PullRefresh>
     <Shell>
-      <header className="mb-4 flex items-center justify-between">
-        <Brandmark />
-        <ThemeToggle />
-      </header>
+      <ForecastHeader />
+      <p className="mb-2 text-[12px] text-[var(--ink-dim)]">Swipe down to update forecast</p>
       <div className="mb-3.5 flex items-center justify-between">
         <Link href="/session" className="text-[13px] font-600 text-[var(--ink-dim)]">
           ‹ Overview
@@ -127,5 +127,6 @@ export default function RaceDetailPage() {
       <TapeCard raceId={race.id} number={race.number} />
       <Footnote />
     </Shell>
+    </PullRefresh>
   );
 }

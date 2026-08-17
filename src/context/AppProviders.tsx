@@ -18,7 +18,7 @@ type AppState = {
   setTheme: (t: Theme) => void;
   loading: boolean;
   loadMessage: string;
-  withLoad: (message: string, fn: () => void | Promise<void>) => Promise<void>;
+  withLoad: (message: string, fn: () => void | Promise<void>, ms?: number) => Promise<void>;
   intake: Intake | null;
   setIntake: (i: Intake) => void;
   skipToSeed: () => void;
@@ -41,10 +41,10 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
 
   const setTheme = useCallback((t: Theme) => setThemeState(t), []);
 
-  const withLoad = useCallback(async (message: string, fn: () => void | Promise<void>) => {
+  const withLoad = useCallback(async (message: string, fn: () => void | Promise<void>, ms = 700) => {
     setLoadMessage(message);
     setLoading(true);
-    await new Promise((r) => setTimeout(r, 700));
+    await new Promise((r) => setTimeout(r, ms));
     await fn();
     setLoading(false);
   }, []);

@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useApp } from "@/context/AppProviders";
 
 export function ThemeToggle() {
@@ -21,6 +22,28 @@ export function Brandmark() {
       <span className="h-2.5 w-2.5 rounded-full bg-[var(--gold)] shadow-[0_0_12px_rgba(255,201,77,0.7)]" />
       <span className="text-sm font-700 tracking-[0.2em] text-[var(--ink-hi)]">ALBIE</span>
     </div>
+  );
+}
+
+export function ForecastHeader() {
+  const router = useRouter();
+  const { withLoad } = useApp();
+  return (
+    <header className="mb-6">
+      <div className="flex items-center justify-between gap-3">
+        <button
+          type="button"
+          className="ghost !w-auto px-3 py-1.5 text-xs tracking-wide"
+          onClick={() => void withLoad("Opening details…", () => router.push("/intake"))}
+        >
+          Edit details
+        </button>
+        <ThemeToggle />
+      </div>
+      <div className="mt-4">
+        <Brandmark />
+      </div>
+    </header>
   );
 }
 

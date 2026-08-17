@@ -18,9 +18,9 @@ const LABELS = [
 
 export default function IntakePage() {
   const router = useRouter();
-  const { setIntake, skipToSeed, withLoad } = useApp();
+  const { intake, setIntake, skipToSeed, withLoad } = useApp();
   const [q, setQ] = useState(0);
-  const [form, setForm] = useState<Intake>({ ...SEED_INTAKE, skipped: false });
+  const [form, setForm] = useState<Intake>(intake ?? { ...SEED_INTAKE, skipped: false });
 
   const topo = useMemo(() => {
     if (!form.lat || !form.lon) return "";
