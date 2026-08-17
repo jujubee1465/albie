@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useApp } from "@/context/AppProviders";
 
-const THRESHOLD = 64;
-const WHEEL_THRESHOLD = 120;
+const DISTANCE = 160;
+const HOLD_MS = 800;
+const WHEEL_DISTANCE = 280;
 
 export function PullRefresh({ children }: { children: React.ReactNode }) {
   const { withLoad, loading, rebuildForecast } = useApp();
@@ -12,9 +13,11 @@ export function PullRefresh({ children }: { children: React.ReactNode }) {
   const startY = useRef(0);
   const tracking = useRef(false);
   const pullRef = useRef(0);
+  const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wheelAcc = useRef(0);
   const wheelAt = useRef(0);
   const [pull, setPull] = useState(0);
+  const [holding, setHolding] = useState(false);
 
   const refresh = useCallback(() => {
     void withLoad("Updating forecast…", () => rebuildForecast());
@@ -27,9 +30,30 @@ export function PullRefresh({ children }: { children: React.ReactNode }) {
     const atTop = () => el.scrollTop <= 2;
     const atBottom = () => el.scrollTop + el.clientHeight >= el.scrollHeight - 2;
 
-    const setAmount = (next: number) => {
-      pullRef.current = next;
-      setPull(next);
+    const clearHold = () => {
+      if (holdTimer.current) clearTimeout(holdTimer.current);
+      holdTimer.current = null;
+      setHolding(false);
+    };
+
+    const armHold = () => {
+      if (holdTimer.current || loading) return;
+      setHolding(true);
+      holdTimer.current = setTimeout(() => {
+        holdTimer.current = null;
+        tracking.current = false;
+        pullRef.current = 0;
+        setPull(0);
+        setHolding(false);
+        refresh();
+      }, HOLD_MS);
+    };
+
+    const setAmount = (raw: number) => {
+      pullRef.current = raw;
+      setPull(Math.min(raw, DISTANCE));
+      if (raw >= DISTANCE) armHold();
+      else clearHold();
     };
 
     const interactive = (t: EventTarget | null) =>
@@ -47,6 +71,7 @@ export function PullRefresh({ children }: { children: React.ReactNode }) {
       }
       tracking.current = true;
       startY.current = e.clientY;
+      clearHold();
     };
 
     const onPointerMove = (e: PointerEvent) => {
@@ -57,7 +82,7 @@ export function PullRefresh({ children }: { children: React.ReactNode }) {
       const allowDown = mouse || atTop();
       if ((dy > 0 && allowDown) || (dy < 0 && allowUp)) {
         if (mouse || atTop() || atBottom()) e.preventDefault();
-        setAmount(Math.min(Math.abs(dy) * 0.45, 96));
+        setAmount(Math.abs(dy));
       } else {
         setAmount(0);
       }
@@ -66,27 +91,27 @@ export function PullRefresh({ children }: { children: React.ReactNode }) {
     const onPointerUp = () => {
       if (!tracking.current) return;
       tracking.current = false;
-      if (pullRef.current >= THRESHOLD) refresh();
+      clearHold();
       setAmount(0);
     };
 
     const onWheel = (e: WheelEvent) => {
       if (loading) return;
       const now = Date.now();
-      if (now - wheelAt.current > 280) wheelAcc.current = 0;
+      if (now - wheelAt.current > 400) {
+        wheelAcc.current = 0;
+        clearHold();
+      }
       wheelAt.current = now;
       wheelAcc.current += e.deltaY;
 
       const swipeDown = wheelAcc.current < 0;
       const swipeUp = wheelAcc.current > 0;
-      const enough = Math.abs(wheelAcc.current) >= WHEEL_THRESHOLD;
+      const enough = Math.abs(wheelAcc.current) >= WHEEL_DISTANCE;
       if (!enough) return;
-
-      // Trackpad: overscroll at either end. Mouse drag (pointer) handles mid-page both ways.
       if ((atTop() && swipeDown) || (atBottom() && swipeUp)) {
         e.preventDefault();
-        wheelAcc.current = 0;
-        refresh();
+        setAmount(DISTANCE);
       }
     };
 
@@ -96,6 +121,7 @@ export function PullRefresh({ children }: { children: React.ReactNode }) {
     el.addEventListener("pointercancel", onPointerUp);
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => {
+      clearHold();
       el.removeEventListener("pointerdown", onPointerDown);
       el.removeEventListener("pointermove", onPointerMove);
       el.removeEventListener("pointerup", onPointerUp);
@@ -104,13 +130,19 @@ export function PullRefresh({ children }: { children: React.ReactNode }) {
     };
   }, [loading, refresh]);
 
+  const label = holding
+    ? "Hold to update…"
+    : pull >= DISTANCE
+      ? "Hold to update…"
+      : "Swipe long, then hold";
+
   return (
     <div ref={scroller} className="min-h-dvh overflow-y-auto overscroll-contain">
       <div
         className="flex items-center justify-center overflow-hidden text-xs font-600 text-[var(--gold)]"
-        style={{ height: pull, opacity: Math.min(1, pull / THRESHOLD) }}
+        style={{ height: (pull / DISTANCE) * 56, opacity: Math.min(1, pull / 80) }}
       >
-        {pull >= THRESHOLD ? "Release to update" : "Swipe to update"}
+        {label}
       </div>
       {children}
     </div>
