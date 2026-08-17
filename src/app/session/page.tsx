@@ -1,17 +1,14 @@
 "use client";
 
 import { ForecastHeader, Footnote, Shell } from "@/components/Chrome";
-import { PullRefresh } from "@/components/PullRefresh";
 import { RaceCard } from "@/components/RaceCard";
 import { useApp } from "@/context/AppProviders";
 
 export default function SessionPage() {
   const { session } = useApp();
   return (
-    <PullRefresh>
-      <Shell>
-        <ForecastHeader />
-        <p className="mb-2 text-[12px] text-[var(--ink-dim)]">Swipe up or down a long way, then hold to update</p>
+    <Shell>
+      <ForecastHeader />
         <p className="mb-4 text-[13px] text-[var(--ink-dim)]">
           {session.venue} · <b className="text-[var(--ink-hi)]">{session.dateLabel}</b> · {session.model}
         </p>
@@ -38,6 +35,5 @@ export default function SessionPage() {
         </div>
         <Footnote />
       </Shell>
-    </PullRefresh>
   );
 }

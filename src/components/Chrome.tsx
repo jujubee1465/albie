@@ -27,7 +27,7 @@ export function Brandmark() {
 
 export function ForecastHeader() {
   const router = useRouter();
-  const { withLoad } = useApp();
+  const { withLoad, rebuildForecast } = useApp();
   return (
     <header className="mb-6">
       <div className="flex items-center justify-between gap-3">
@@ -38,7 +38,16 @@ export function ForecastHeader() {
         >
           Edit details
         </button>
-        <ThemeToggle />
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            className="ghost !w-auto px-3 py-1.5 text-xs tracking-wide"
+            onClick={() => void withLoad("Updating forecast…", () => rebuildForecast())}
+          >
+            Refresh
+          </button>
+          <ThemeToggle />
+        </div>
       </div>
       <div className="mt-4">
         <Brandmark />

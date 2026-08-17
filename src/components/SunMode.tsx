@@ -3,18 +3,16 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Race } from "@/lib/types";
-import { PullRefresh } from "@/components/PullRefresh";
 import { useApp } from "@/context/AppProviders";
 
 export function SunMode({ race }: { race: Race }) {
   const puff = `+${race.puffDeg}° ${race.puffSide}`;
   const tack = race.tack === "Square" ? `SQUARE ${race.tackPct}/${100 - race.tackPct}` : `${race.tack.toUpperCase()} ${race.tackPct}%`;
   const router = useRouter();
-  const { withLoad, session } = useApp();
+  const { withLoad, rebuildForecast, session } = useApp();
 
   return (
-    <PullRefresh>
-      <div className="min-h-screen bg-black px-4 py-6 text-white md:px-10">
+    <div className="min-h-screen bg-black px-4 py-6 text-white md:px-10">
         <div className="mx-auto max-w-lg md:max-w-3xl">
           <div className="mb-4 flex items-center justify-between">
             <button
@@ -24,14 +22,23 @@ export function SunMode({ race }: { race: Race }) {
             >
               Edit details
             </button>
-            <div className="flex gap-1.5">
-              {session.races.map((r) => (
-                <Link
-                  key={r.id}
-                  href={`/races/${r.id}/sun`}
-                  className={`h-2 w-2 rounded-full ${r.id === race.id ? "bg-[#ffc94d]" : "bg-[#333]"}`}
-                />
-              ))}
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                className="ghost !w-auto px-3 py-1.5 text-xs tracking-wide text-[#ffc94d]"
+                onClick={() => void withLoad("Updating forecast…", () => rebuildForecast())}
+              >
+                Refresh
+              </button>
+              <div className="flex gap-1.5">
+                {session.races.map((r) => (
+                  <Link
+                    key={r.id}
+                    href={`/races/${r.id}/sun`}
+                    className={`h-2 w-2 rounded-full ${r.id === race.id ? "bg-[#ffc94d]" : "bg-[#333]"}`}
+                  />
+                ))}
+              </div>
             </div>
           </div>
           <div className="mb-5 text-[24px] font-800 md:text-4xl">Race {race.number}</div>
@@ -52,6 +59,5 @@ export function SunMode({ race }: { race: Race }) {
           </Link>
         </div>
       </div>
-    </PullRefresh>
   );
 }

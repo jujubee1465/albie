@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { Accordion } from "@/components/Accordion";
 import { ForecastHeader, Footnote, Shell } from "@/components/Chrome";
-import { PullRefresh } from "@/components/PullRefresh";
 import { GaugeChart } from "@/components/GaugeChart";
 import { MapOverlay } from "@/components/MapOverlay";
 import { WindTrace } from "@/components/WindTrace";
@@ -31,10 +30,8 @@ export default function RaceDetailPage() {
     race.tack === "Square" ? `SQUARE ${race.tackPct}/${100 - race.tackPct}` : `${race.tack.toUpperCase()} ${race.tackPct}%`;
 
   return (
-    <PullRefresh>
     <Shell>
       <ForecastHeader />
-      <p className="mb-2 text-[12px] text-[var(--ink-dim)]">Swipe up or down a long way, then hold to update</p>
       <div className="mb-3.5 flex items-center justify-between">
         <Link href="/session" className="text-[13px] font-600 text-[var(--ink-dim)]">
           ‹ Overview
@@ -124,6 +121,5 @@ export default function RaceDetailPage() {
       <TapeCard raceId={race.id} number={race.number} />
       <Footnote />
     </Shell>
-    </PullRefresh>
   );
 }

@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { ForecastHeader, Shell } from "@/components/Chrome";
-import { PullRefresh } from "@/components/PullRefresh";
 import { useApp } from "@/context/AppProviders";
 
 export default function EntryPage() {
@@ -10,8 +9,7 @@ export default function EntryPage() {
   const venue = session.venue;
 
   return (
-    <PullRefresh>
-      <Shell>
+    <Shell>
         <ForecastHeader />
         <h1 className="text-[38px] leading-[1.08] font-800 tracking-tight md:text-6xl">
           {venue.split(" ").slice(0, 1)}
@@ -25,6 +23,5 @@ export default function EntryPage() {
           Open Forecast →
         </Link>
       </Shell>
-    </PullRefresh>
   );
 }
