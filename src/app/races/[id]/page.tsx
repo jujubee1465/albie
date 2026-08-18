@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { Accordion } from "@/components/Accordion";
 import { ForecastHeader, Footnote, Shell } from "@/components/Chrome";
+import { RaceCarousel } from "@/components/RaceCarousel";
 import { GaugeChart } from "@/components/GaugeChart";
 import { MapOverlay } from "@/components/MapOverlay";
 import { WindTrace } from "@/components/WindTrace";
@@ -32,14 +33,15 @@ export default function RaceDetailPage() {
   return (
     <Shell>
       <ForecastHeader />
-      <div className="mb-3.5 flex items-center justify-between">
-        <Link href="/session" className="text-[13px] font-600 text-[var(--ink-dim)]">
+      <div className="mb-3.5 flex items-center justify-between gap-3">
+        <RaceCarousel races={session.races} currentId={race.id} hrefFor={(id) => `/races/${id}`} />
+        <Link href="/session" className="shrink-0 text-[13px] font-600 text-[var(--ink-dim)]">
           ‹ Overview
         </Link>
-        <span className="text-xs text-[var(--ink-dim)]">
-          Warning {race.warning} · Start {race.start}
-        </span>
       </div>
+      <p className="mb-1 text-xs text-[var(--ink-dim)]">
+        Warning {race.warning} · Start {race.start}
+      </p>
       <h1 className="text-[30px] font-800 tracking-tight">Race {race.number}</h1>
       <p className="mb-[18px] text-[13px] text-[var(--ink-dim)]">
         {race.windKt.toFixed(1)} kt @ {race.windDeg}° {race.windCardinal} at the gun
