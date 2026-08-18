@@ -133,6 +133,51 @@ body {
 .font-700 {
   font-weight: 700;
 }
+.font-800 {
+  font-weight: 800;
+}
 .scrollx {
   -webkit-overflow-scrolling: touch;
+}
+
+.race-tabs {
+  isolation: isolate;
+}
+
+.race-pill {
+  background: color-mix(in srgb, var(--gold) 18%, transparent);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--gold) 22%, transparent);
+  transition:
+    left 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes race-in-right {
+  from {
+    opacity: 0.4;
+    transform: translateX(32px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes race-in-left {
+  from {
+    opacity: 0.4;
+    transform: translateX(-32px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.race-slide-right {
+  animation: race-in-right 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.race-slide-left {
+  animation: race-in-left 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 }

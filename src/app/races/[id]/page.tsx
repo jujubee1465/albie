@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { Accordion } from "@/components/Accordion";
 import { ForecastHeader, Footnote, Shell } from "@/components/Chrome";
-import { RaceCarousel } from "@/components/RaceCarousel";
+import { RaceCarousel, RaceSwipePane } from "@/components/RaceCarousel";
 import { GaugeChart } from "@/components/GaugeChart";
 import { MapOverlay } from "@/components/MapOverlay";
 import { WindTrace } from "@/components/WindTrace";
@@ -39,29 +39,31 @@ export default function RaceDetailPage() {
           ‹ Overview
         </Link>
       </div>
-      <p className="mb-1 text-xs text-[var(--ink-dim)]">
-        Warning {race.warning} · Start {race.start}
-      </p>
-      <h1 className="text-[30px] font-800 tracking-tight">Race {race.number}</h1>
-      <p className="mb-[18px] text-[13px] text-[var(--ink-dim)]">
-        {race.windKt.toFixed(1)} kt @ {race.windDeg}° {race.windCardinal} at the gun
-      </p>
+      <RaceSwipePane races={session.races} currentId={race.id} hrefFor={(id) => `/races/${id}`}>
+        <p className="mb-1 text-xs text-[var(--ink-dim)]">
+          Warning {race.warning} · Start {race.start}
+        </p>
+        <h1 className="text-[30px] font-800 tracking-tight">Race {race.number}</h1>
+        <p className="mb-[18px] text-[13px] text-[var(--ink-dim)]">
+          {race.windKt.toFixed(1)} kt @ {race.windDeg}° {race.windCardinal} at the gun
+        </p>
 
-      <GaugeChart degrees={race.puffDeg} side={race.puffSide} />
-      <p className="mb-3.5 text-center text-[13px] font-600 text-[var(--gold)]">● {race.puffNote}</p>
+        <GaugeChart degrees={race.puffDeg} side={race.puffSide} />
+        <p className="mb-3.5 text-center text-[13px] font-600 text-[var(--gold)]">● {race.puffNote}</p>
 
-      <div className="mb-3.5 grid grid-cols-2 gap-2.5">
-        <StatCard label="Shift Regime" value={race.regime} note={race.regimeNote} />
-        <StatCard label="Favored Tack" value={tackValue} note={race.tackNote} />
-      </div>
+        <div className="mb-3.5 grid grid-cols-2 gap-2.5">
+          <StatCard label="Shift Regime" value={race.regime} note={race.regimeNote} />
+          <StatCard label="Favored Tack" value={tackValue} note={race.tackNote} />
+        </div>
 
-      <button
-        type="button"
-        className="cta mb-4"
-        onClick={() => void withLoad("Sun Mode…", () => router.push(`/races/${race.id}/sun`))}
-      >
-        Sun Mode
-      </button>
+        <button
+          type="button"
+          className="cta mb-4"
+          onClick={() => void withLoad("Sun Mode…", () => router.push(`/races/${race.id}/sun`))}
+        >
+          Sun Mode
+        </button>
+      </RaceSwipePane>
 
       <Accordion title="Wind Trace & Progression">
         <WindTrace trace={session.trace} races={session.races} />
