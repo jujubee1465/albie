@@ -32,17 +32,18 @@ export default function RaceDetailPage() {
 
   return (
     <Shell>
-      <ForecastHeader />
+      <ForecastHeader
+        trailing={<RaceCarousel races={session.races} currentId={race.id} hrefFor={(id) => `/races/${id}`} />}
+      />
       <div className="mb-3.5 flex items-center justify-between gap-3">
-        <RaceCarousel races={session.races} currentId={race.id} hrefFor={(id) => `/races/${id}`} />
         <Link href="/session" className="shrink-0 text-[13px] font-600 text-[var(--ink-dim)]">
           ‹ Overview
         </Link>
+        <span className="text-xs text-[var(--ink-dim)]">
+          Warning {race.warning} · Start {race.start}
+        </span>
       </div>
       <RaceSwipePane races={session.races} currentId={race.id} hrefFor={(id) => `/races/${id}`}>
-        <p className="mb-1 text-xs text-[var(--ink-dim)]">
-          Warning {race.warning} · Start {race.start}
-        </p>
         <h1 className="text-[30px] font-800 tracking-tight">Race {race.number}</h1>
         <p className="mb-[18px] text-[13px] text-[var(--ink-dim)]">
           {race.windKt.toFixed(1)} kt @ {race.windDeg}° {race.windCardinal} at the gun

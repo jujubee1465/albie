@@ -2,8 +2,13 @@ export function latLonToTile(lat: number, lon: number, z: number) {
   const n = 2 ** z;
   const x = ((lon + 180) / 360) * n;
   const latRad = (lat * Math.PI) / 180;
-  const y = (1 - Math.asinh(Math.tan(latRad)) / Math.PI) / 2 * n;
+  const y = ((1 - Math.asinh(Math.tan(latRad)) / Math.PI) / 2) * n;
   return { x: Math.floor(x), y: Math.floor(y), fx: x - Math.floor(x), fy: y - Math.floor(y) };
+}
+
+export function quietTile(z: number, x: number, y: number) {
+  const host = ["a", "b", "c", "d"][(Math.abs(x + y) % 4) as 0 | 1 | 2 | 3];
+  return `https://${host}.basemaps.cartocdn.com/light_nolabels/${z}/${x}/${y}@2x.png`;
 }
 
 export function otmTile(z: number, x: number, y: number) {

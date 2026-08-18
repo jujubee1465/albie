@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { latLonToTile, osmTile, otmTile } from "@/lib/mapTiles";
+import { latLonToTile, quietTile, osmTile } from "@/lib/mapTiles";
 
 const Z = 15;
 const VISIBLE = 3;
@@ -9,7 +9,7 @@ const PAD = 1;
 const GRID = VISIBLE + PAD * 2;
 
 function TileImg({ z, x, y }: { z: number; x: number; y: number }) {
-  const [src, setSrc] = useState(otmTile(z, x, y));
+  const [src, setSrc] = useState(quietTile(z, x, y));
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
@@ -63,7 +63,7 @@ export function MapOverlay({
             left: mosaic.left,
             top: mosaic.top,
             gridTemplateColumns: `repeat(${GRID}, 1fr)`,
-            opacity: 0.22,
+            opacity: 0.42,
           }}
         >
           {mosaic.list.map((tile) => (
@@ -71,18 +71,17 @@ export function MapOverlay({
           ))}
         </div>
         <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 360 360">
-          <circle cx="180" cy="180" r="14" fill="#ff8a1a" fillOpacity="0.18" />
           <circle cx="180" cy="180" r="5.5" fill="#ff8a1a" stroke="#111" strokeWidth="1.4" />
         </svg>
         <div className="absolute top-2.5 left-2.5 max-w-[85%] rounded-lg bg-[var(--gold)] px-2.5 py-1 text-[10.5px] font-700 text-[#111]">
           {flag}
         </div>
         <div className="absolute bottom-2 left-2.5 rounded bg-black/55 px-2 py-0.5 text-[9.5px] text-white/80">
-          OpenTopoMap · GPS centered · north up
+          Map · GPS centered · north up · © OSM / CARTO
         </div>
       </div>
       <p className="mt-1 text-[11px] italic text-[var(--ink-dim)]">
-        Pin is the race GPS. Map is faded for contrast. Not a survey chart; not for navigation.
+        Pin is the race GPS. Not a survey chart; not for navigation.
       </p>
     </div>
   );

@@ -25,7 +25,7 @@ export function Brandmark() {
   );
 }
 
-export function ForecastHeader() {
+export function ForecastHeader({ trailing }: { trailing?: React.ReactNode }) {
   const router = useRouter();
   const { withLoad, rebuildForecast } = useApp();
   return (
@@ -49,8 +49,9 @@ export function ForecastHeader() {
           <ThemeToggle />
         </div>
       </div>
-      <div className="mt-4">
+      <div className="mt-4 flex items-center justify-between gap-3">
         <Brandmark />
+        {trailing}
       </div>
     </header>
   );

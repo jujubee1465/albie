@@ -16,7 +16,6 @@ export function SunMode({ race }: { race: Race }) {
     <div className="min-h-screen bg-black px-4 py-6 text-white md:px-10">
         <div className="mx-auto max-w-lg md:max-w-3xl">
           <div className="mb-4 flex items-center justify-between gap-3">
-            <RaceCarousel races={session.races} currentId={race.id} hrefFor={(id) => `/races/${id}/sun`} />
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -33,6 +32,7 @@ export function SunMode({ race }: { race: Race }) {
                 Refresh
               </button>
             </div>
+            <RaceCarousel races={session.races} currentId={race.id} hrefFor={(id) => `/races/${id}/sun`} />
           </div>
           <RaceSwipePane
             races={session.races}
